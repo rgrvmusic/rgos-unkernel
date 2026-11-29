@@ -1,0 +1,66 @@
+name: Pages
+
+# Mirrors the RegrooveOS userspace into public/oci (the registry image, or a
+# local OCI layout), builds the site with Vite, and deploys it to GitHub
+# Pages. Set the repository's Pages source to "GitHub Actions".
+#
+# The ghcr.io/rgrvmusic/rgos-userspace package is private: add a
+# read:packages token as the GHCR_TOKEN secret, or make the package public.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Log in to ghcr.io (private package)
+        if: env.GHCR_TOKEN != ''
+        run: echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Mirror the RegrooveOS userspace
+        run: node scripts/mirror-images.mjs
+
+      - run: npm run build
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,21 @@
+{
+  "name": "rgos-unkernel",
+  "private": true,
+  "version": "0.1.0",
+  "description": "The RegrooveOS userspace, in a browser tab, on unkernel",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "oci": "node scripts/mirror-images.mjs"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "unkernel": "0.2.0-261128-df6d726"
+  },
+  "devDependencies": {
+    "vite": "^8.3.8"
+  }
+}
