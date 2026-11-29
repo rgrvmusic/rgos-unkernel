@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#CF1A37">
-<meta name="description" content="The RegrooveOS userspace, booted by unkernel in a browser tab.">
-<title>RegrooveOS userspace, in a tab</title>
+<meta name="description" content="The RegrooveOS userspace and developer images, booted by unkernel in a browser tab.">
+<title>Regroove OS</title>
 <style>
   /* Sauce Code Pro Nerd Font, the same files wmux uses. */
   @font-face {
@@ -87,7 +87,7 @@
   h1 { margin: 0 0 12px; font-size: clamp(22px, 3.6vw, 34px); line-height: 1.2; font-weight: bold; }
   #chooser p { margin: 0 0 24px; max-width: 72ch; color: var(--text-secondary); }
   code { color: var(--text-primary); }
-  .cards { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .cards button {
     padding: 16px;
     text-align: left;
@@ -122,20 +122,23 @@
 <body>
 <main>
   <header class="top-banner">
-    <div class="banner-title">RegrooveOS</div>
+    <div class="banner-title">Regroove OS</div>
     <div class="connection-indicator" id="indicator">
       <span class="indicator-dot"></span>
       <span class="indicator-text" id="indicator-text">ready</span>
     </div>
   </header>
   <section id="chooser">
-    <h1>RegrooveOS userspace, in a tab.</h1>
-    <p>The RegrooveOS Debian userspace, booted by a Linux kernel compiled to WebAssembly. It starts the image's own systemd and opens a shell.</p>
+    <h1>Regroove OS</h1>
+    <p>A purpose-built OS for hosting instrument firmwares, based on Debian Trixie (aarch64) and a real-time Linux kernel.</p>
+    <p>Targets: Raspberry Pi 3, Raspberry Pi 4, Raspberry Pi 5, Compute Module 4, Compute Module 5, Raspberry Pi Zero 2W</p>
+    <p>This is a demonstration of the RegrooveOS userspace and developer images, booted by a Linux kernel compiled to WebAssembly.</p>
     <div class="cards">
       <button data-image="rgos"><strong>RegrooveOS userspace</strong><small>Debian trixie · systemd · no getty</small></button>
+      <button data-image="rgos-developer"><strong>RegrooveOS developer</strong><small>apt · ssh · podman · debug tools</small></button>
     </div>
     <label class="opt"><input type="checkbox" id="systemd" checked> Boot the image's own init (systemd), then open a shell</label>
-    <p class="note">Chrome or Edge with WebAssembly JSPI. The image is unpacked inside the tab, so the first run downloads about 100 MB and uses about 1.5 GB of memory. A reload keeps the image for this tab; closing the tab drops it.</p>
+    <p class="note">Chrome or Edge with WebAssembly JSPI. The image is unpacked inside the tab: about 100 MB for the userspace, more for the developer image, and about 1.5 GB of memory.</p>
   </section>
   <p id="status" hidden></p>
   <p id="error" hidden></p>

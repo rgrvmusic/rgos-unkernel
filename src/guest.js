@@ -100,6 +100,7 @@ mountpoint -q /sys/fs/cgroup || mount -t cgroup2 cgroup2 /sys/fs/cgroup 2>/dev/n
 # never gets the udev tag it wants.
 mkdir -p "$root/etc/systemd/system" "$root/etc/systemd/system.conf.d"
 ln -sf /dev/null "$root/etc/systemd/system/serial-getty@hvc0.service"
+ln -sf /dev/null "$root/etc/systemd/system/console-getty.service"
 ln -sf /dev/null "$root/etc/systemd/system/systemd-resolved.service"
 printf '[Manager]\nDefaultDeviceTimeoutSec=10\n' > "$root/etc/systemd/system.conf.d/kw-device-timeout.conf"
 

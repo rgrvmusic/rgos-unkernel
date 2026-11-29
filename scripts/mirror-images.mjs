@@ -1,16 +1,18 @@
 #!/usr/bin/env node
-// Mirrors the RegrooveOS userspace into public/oci/rgos/ for the page.
+// Mirrors the RegrooveOS images into public/oci/<key>/ for the page.
 //
-//   node scripts/mirror-images.mjs [--oci DIR]
+//   node scripts/mirror-images.mjs [--build DIR] [--only KEY]
 //
-// Source, in this order:
-// 1. The OCI layout that mkosi writes for the userspace profile:
-//    RegrooveOS/build/rgos-userspace_1 (RGOS_OCI_DIR or --oci overrides it).
-//    mkosi writes one layer there, and that layer is already the gzipped
-//    root filesystem, so it is copied as is. No container engine is needed.
-// 2. Else the registry image ghcr.io/rgrvmusic/rgos-userspace:latest, pulled
-//    linux/arm64 with podman or docker, created (never started) and exported.
-//    A private package needs a login first (CI: a GHCR_TOKEN secret).
+// Source, per image, in this order:
+// 1. The OCI layout that mkosi writes for its profile under
+//    RegrooveOS/build/<oci> (RGOS_BUILD or --build overrides the build
+//    directory): rgos-userspace_1 and rgos-developer_1. mkosi writes one
+//    layer there, and that layer is already the gzipped root filesystem, so
+//    it is copied as is. No container engine is needed.
+// 2. Else the registry image (ghcr.io/rgrvmusic/rgos-userspace or
+//    rgos-developer), pulled linux/arm64 with podman or docker, created
+//    (never started) and exported. The workflow logs in with GHCR_TOKEN
+//    when it is set.
 //
 // The page unpacks one tar and chroots into it: no layer order, no overlay,
 // no registry and no CORS at runtime. public/oci is a build artifact.
@@ -28,15 +30,12 @@ import zlib from "node:zlib";
 import { IMAGES } from "../src/images.js";
 
 const OUT = path.resolve("public/oci");
-const DEFAULT_OCI = path.join(
-  os.homedir(),
-  "Projects/gbraad-music/RegrooveOS/build/rgos-userspace_1",
-);
+const DEFAULT_BUILD = path.join(os.homedir(), "Projects/gbraad-music/RegrooveOS/build");
 const only = [];
-let ociDir = process.env.RGOS_OCI_DIR || DEFAULT_OCI;
+let buildDir = process.env.RGOS_BUILD || DEFAULT_BUILD;
 for (let i = 2; i < process.argv.length; i++) {
   if (process.argv[i] === "--only") only.push(process.argv[++i]);
-  else if (process.argv[i] === "--oci") ociDir = path.resolve(process.argv[++i]);
+  else if (process.argv[i] === "--build") buildDir = path.resolve(process.argv[++i]);
   else throw new Error(`unknown argument ${process.argv[i]}`);
 }
 
@@ -251,6 +250,7 @@ async function mirrorRegistry(image) {
 const selected = IMAGES.filter((i) => !only.length || only.includes(i.key));
 if (!selected.length) throw new Error(`no such image: ${only.join(", ")}`);
 for (const image of selected) {
-  if (existsSync(path.join(ociDir, "index.json"))) await mirrorOci(image, ociDir);
+  const dir = path.join(buildDir, image.oci);
+  if (image.oci && existsSync(path.join(dir, "index.json"))) await mirrorOci(image, dir);
   else await mirrorRegistry(image);
 }

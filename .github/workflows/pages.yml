@@ -1,11 +1,8 @@
 name: Pages
 
-# Mirrors the RegrooveOS userspace into public/oci (the registry image, or a
-# local OCI layout), builds the site with Vite, and deploys it to GitHub
+# Mirrors the RegrooveOS images into public/oci (the registry images, or
+# local OCI layouts), builds the site with Vite, and deploys it to GitHub
 # Pages. Set the repository's Pages source to "GitHub Actions".
-#
-# The ghcr.io/rgrvmusic/rgos-userspace package is private: add a
-# read:packages token as the GHCR_TOKEN secret, or make the package public.
 
 on:
   push:
@@ -37,7 +34,7 @@ jobs:
 
       - run: npm ci
 
-      - name: Log in to ghcr.io (private package)
+      - name: Log in to ghcr.io
         if: env.GHCR_TOKEN != ''
         run: echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
 
@@ -45,6 +42,10 @@ jobs:
         run: node scripts/mirror-images.mjs
 
       - run: npm run build
+        env:
+          # The Wisp server the guest's network goes through; unset uses the
+          # page default, whose origin allow list does not include this site.
+          VITE_WISP: ${{ vars.WISP_SERVER }}
 
       - uses: actions/configure-pages@v5
 

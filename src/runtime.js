@@ -7,6 +7,11 @@ import { RUN_SCRIPT } from "./guest.js";
 
 const MiB = (n) => `${(n / 1048576).toFixed(1)} MiB`;
 
+// The guest's network goes through a Wisp server. The default server has an
+// origin allow list, so a site on another origin sets VITE_WISP at build
+// time (or edits this) to its own server.
+const WISP_SERVER = import.meta.env.VITE_WISP || "wss://wisp.unkernel.dev:6680/";
+
 // The image is kept for the tab's session only. A reload keeps
 // sessionStorage, so it reads the image from Cache Storage; closing the tab
 // ends the session, and the next one drops the old entry and downloads
@@ -203,7 +208,7 @@ export async function run({ image, mode = "shell", termEl, onReady, onExit }) {
     // through the unkernel Wisp server, the same default the page uses.
     net: {
       kind: "net",
-      backend: { kind: "wisp", servers: "wss://wisp.unkernel.dev:6680/" },
+      backend: { kind: "wisp", servers: WISP_SERVER },
     },
   });
 
