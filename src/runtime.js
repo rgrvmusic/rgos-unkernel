@@ -199,6 +199,12 @@ export async function run({ image, mode = "shell", termEl, onReady, onExit }) {
     // system, and the guest would panic while unpacking.
     memoryFallbackMiB: [],
     mounts: { "/mnt/oci": memFs },
+    // The SDK's default is no network device. The guest's TCP and DNS go
+    // through the unkernel Wisp server, the same default the page uses.
+    net: {
+      kind: "net",
+      backend: { kind: "wisp", servers: "wss://wisp.unkernel.dev:6680/" },
+    },
   });
 
   vm.exited

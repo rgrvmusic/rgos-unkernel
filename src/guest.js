@@ -57,10 +57,13 @@ mkdir -p /dev/pts /dev/shm
 mountpoint -q /dev/pts || mount -t devpts devpts /dev/pts 2>/dev/null || true
 mountpoint -q /dev/shm || mount -t tmpfs -o mode=1777,nosuid,nodev tmpfs /dev/shm 2>/dev/null || true
 
-# The image's resolv.conf is often a systemd-resolved symlink. The guest's
-# network stack has its DNS at 10.0.2.3 (kwnet).
-if [ -L "$root/etc/resolv.conf" ] || [ ! -s "$root/etc/resolv.conf" ]; then
-	rm -f "$root/etc/resolv.conf"
+# DNS: the guest's network stack answers at 10.0.2.3. Use the base's
+# resolv.conf when it has one, so the image does not keep a systemd-resolved
+# stub (127.0.0.53) that nothing answers in the chroot.
+rm -f "$root/etc/resolv.conf"
+if [ -s /etc/resolv.conf ]; then
+	cp /etc/resolv.conf "$root/etc/resolv.conf"
+else
 	echo "nameserver 10.0.2.3" > "$root/etc/resolv.conf"
 fi
 
@@ -97,6 +100,7 @@ mountpoint -q /sys/fs/cgroup || mount -t cgroup2 cgroup2 /sys/fs/cgroup 2>/dev/n
 # never gets the udev tag it wants.
 mkdir -p "$root/etc/systemd/system" "$root/etc/systemd/system.conf.d"
 ln -sf /dev/null "$root/etc/systemd/system/serial-getty@hvc0.service"
+ln -sf /dev/null "$root/etc/systemd/system/systemd-resolved.service"
 printf '[Manager]\nDefaultDeviceTimeoutSec=10\n' > "$root/etc/systemd/system.conf.d/kw-device-timeout.conf"
 
 cat > /rgos/nsinit.sh <<'NS'
